@@ -2,6 +2,7 @@
 require __DIR__ . '/db.php';
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/controllers/auth.php';
+require __DIR__ . '/controllers/events.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
@@ -16,6 +17,12 @@ $routes = [
     ['GET',  '#^/me$#', function () {
         json_response(require_auth());
     }],
+    ['POST',   '#^/events$#', 'create_event'],
+    ['GET',    '#^/events/mine$#', 'my_events'],
+    ['GET',    '#^/events/(\d+)$#', 'get_event'],
+    ['PUT',    '#^/events/(\d+)$#', 'update_event'],
+    ['DELETE', '#^/events/(\d+)$#', 'delete_event'],
+
 ];
 
 foreach ($routes as [$m, $pattern, $handler]) {
