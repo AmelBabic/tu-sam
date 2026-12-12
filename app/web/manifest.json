@@ -1,6 +1,6 @@
 {
-    "name": "app",
-    "short_name": "app",
+    "name": "tu_sam",
+    "short_name": "tu_sam",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

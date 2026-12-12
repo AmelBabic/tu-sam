@@ -1,4 +1,4 @@
-package com.example.app
+package ba.amelbabic.tu_sam
 
 import io.flutter.embedding.android.FlutterActivity
 
