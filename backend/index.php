@@ -3,6 +3,7 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/controllers/auth.php';
 require __DIR__ . '/controllers/events.php';
+require __DIR__ . '/controllers/venues.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
@@ -17,6 +18,8 @@ $routes = [
     ['GET',  '#^/me$#', function () {
         json_response(require_auth());
     }],
+    ['GET',    '#^/venues/nearby$#', 'nearby_venues'],
+    ['POST',   '#^/venues/import$#', 'import_venues'],
     ['POST',   '#^/events$#', 'create_event'],
     ['GET',    '#^/events/mine$#', 'my_events'],
     ['GET',    '#^/events/(\d+)$#', 'get_event'],

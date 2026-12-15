@@ -2,11 +2,12 @@ CREATE DATABASE IF NOT EXISTS tusam
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE tusam;
 
--- brisanje obrnutim redoslijedom zbog stranih ključeva
+
 DROP TABLE IF EXISTS messages;
 DROP TABLE IF EXISTS waves;
 DROP TABLE IF EXISTS presence;
 DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS venues;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
@@ -20,19 +21,34 @@ CREATE TABLE users (
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+CREATE TABLE venues (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  naziv       VARCHAR(150) NOT NULL,
+  opis        TEXT,
+  adresa      VARCHAR(200),
+  grad        VARCHAR(100) NOT NULL,
+  lat         DECIMAL(10,7) NOT NULL,
+  lng         DECIMAL(10,7) NOT NULL,
+  osm_id      BIGINT NULL UNIQUE,
+  created_by  INT NULL,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX (lat, lng),
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 CREATE TABLE events (
   id          INT AUTO_INCREMENT PRIMARY KEY,
   created_by  INT NOT NULL,
+  venue_id    INT NOT NULL,
   naziv       VARCHAR(150) NOT NULL,
   opis        TEXT,
-  lokacija    VARCHAR(200),
-  lat         DECIMAL(10,7) NOT NULL,
-  lng         DECIMAL(10,7) NOT NULL,
+  prostorija  VARCHAR(100),
   qr_token    VARCHAR(64) NOT NULL UNIQUE,
   pocetak     DATETIME NOT NULL,
   kraj        DATETIME NOT NULL,
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE
+  FOREIGN KEY (created_by) REFERENCES users(id)  ON DELETE CASCADE,
+  FOREIGN KEY (venue_id)   REFERENCES venues(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE presence (
