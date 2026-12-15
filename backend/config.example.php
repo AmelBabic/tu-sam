@@ -4,4 +4,5 @@ return [
 	'db_name' => 'tusam',
 	'db_user' => 'tusam_app',
 	'db_pass' => 'sifra',
+	'geoapify_key' => '',
 ];
