@@ -51,7 +51,7 @@ function import_venues(): void {
     $user = require_auth();
     [$lat, $lng, $radius] = read_coords(json_body(), 3000); // veći krug opterećuje Overpass
 
-    $lokacije = overpass_venues($lat, $lng, $radius, '', 15);
+    $lokacije = overpass_venues($lat, $lng, $radius, '', 40);
     $novih = 0;
 
     if ($lokacije !== null) {

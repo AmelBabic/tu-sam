@@ -34,10 +34,14 @@ out center tags;";
     foreach ($serveri as $server) {
         $odgovor = @file_get_contents($server, false, $kontekst);
         $podaci = $odgovor === false ? null : json_decode($odgovor, true);
+                if ($odgovor === false) {
+            error_log("Overpass ($server): nema odgovora (timeout ili mreža)");
+        }
         if (is_array($podaci) && isset($podaci['elements'])) {
             break;
         }
         if ($odgovor !== false) {
+            
             // Overpass greške dolaze kao HTML, zapiši samo tekst u log
             $tekst = trim(preg_replace('/\s+/', ' ', strip_tags($odgovor)));
             error_log("Overpass ($server): " . substr($tekst, 0, 200));
