@@ -6,5 +6,5 @@ INSERT IGNORE INTO venues (naziv, opis, adresa, grad, lat, lng, osm_id) VALUES
 ('Bosansko narodno pozorište u Zenici', 'theatre', 'Trg Bosne i Hercegovine', 'Zenica', 44.2017733, 17.9058930, 20173432819),
 ('Hrvatski dom "Kralj Tomislav"', 'community_centre', 'Dr. Abdulaziza - Aska Borića', 'Zenica', 44.2030791, 17.9032632, 20233754314),
 ('Hotel Dubrovnik', 'hotel', 'Školska', 'Zenica', 44.2029880, 17.9070801, 11643645324),
-('Hotel Zenica', 'hotel', 'Kamberovića čikma', 'Zenica', 44.2038191, 17.9123259, 20215234101)
+('Hotel Zenica', 'hotel', 'Kamberovića čikma', 'Zenica', 44.2038191, 17.9123259, 20215234101);
 

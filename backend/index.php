@@ -22,6 +22,7 @@ $routes = [
     ['POST',   '#^/venues/import$#', 'import_venues'],
     ['POST',   '#^/events$#', 'create_event'],
     ['GET',    '#^/events/mine$#', 'my_events'],
+    ['GET',    '#^/events/active$#', 'active_events_nearby'],
     ['GET',    '#^/events/(\d+)$#', 'get_event'],
     ['PUT',    '#^/events/(\d+)$#', 'update_event'],
     ['DELETE', '#^/events/(\d+)$#', 'delete_event'],
