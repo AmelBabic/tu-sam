@@ -18,7 +18,7 @@ function require_auth(): array {
     if (!preg_match('/^Bearer\s+(\S+)$/', $header, $m)) {
         json_response(['error' => 'Niste prijavljeni'], 401);
     }
-    $stmt = db()->prepare('SELECT id, ime, email FROM users WHERE api_token = ?');
+        $stmt = db()->prepare('SELECT id, ime, email, interesi, bio FROM users WHERE api_token = ?');
     $stmt->execute([$m[1]]);
     $user = $stmt->fetch();
     if (!$user) {

@@ -40,3 +40,34 @@ function login(): void {
 
     json_response(['id' => (int) $user['id'], 'ime' => $user['ime'], 'token' => $token]);
 }
+
+// PUT /me  {"ime": "..", "interesi": "..", "bio": ".."}
+// Izmjena vlastitog profila (ono što drugi vide na listi prisutnih)
+function update_profile(): void {
+    $user = require_auth();
+    $b = json_body();
+    $ime = trim($b['ime'] ?? '');
+    $interesi = trim($b['interesi'] ?? '');
+    $bio = trim($b['bio'] ?? '');
+
+    $greske = [];
+    if ($ime === '' || mb_strlen($ime) > 100) {
+        $greske[] = 'Ime je obavezno (max 100 znakova)';
+    }
+    if (mb_strlen($interesi) > 255) {
+        $greske[] = 'Interesi mogu imati najviše 255 znakova';
+    }
+    if (mb_strlen($bio) > 500) {
+        $greske[] = 'Bio može imati najviše 500 znakova';
+    }
+    if ($greske) {
+        json_response(['error' => 'Neispravni podaci', 'detalji' => $greske], 422);
+    }
+
+    db()->prepare('UPDATE users SET ime = ?, interesi = ?, bio = ? WHERE id = ?')
+        ->execute([$ime, $interesi, $bio, $user['id']]);
+
+    $stmt = db()->prepare('SELECT id, ime, email, interesi, bio FROM users WHERE id = ?');
+    $stmt->execute([$user['id']]);
+    json_response($stmt->fetch());
+}

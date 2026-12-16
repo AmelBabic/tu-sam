@@ -4,6 +4,7 @@ require __DIR__ . '/helpers.php';
 require __DIR__ . '/controllers/auth.php';
 require __DIR__ . '/controllers/events.php';
 require __DIR__ . '/controllers/venues.php';
+require __DIR__ . '/controllers/presence.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
@@ -18,9 +19,14 @@ $routes = [
     ['GET',  '#^/me$#', function () {
         json_response(require_auth());
     }],
+    ['PUT',    '#^/me$#', 'update_profile'],
+    ['GET',    '#^/me/events$#', 'my_presence'],
     ['GET',    '#^/venues/nearby$#', 'nearby_venues'],
     ['POST',   '#^/venues/import$#', 'import_venues'],
     ['POST',   '#^/events$#', 'create_event'],
+    ['POST',   '#^/events/join$#', 'join_event'],
+    ['POST',   '#^/events/(\d+)/leave$#', 'leave_event'],
+    ['GET',    '#^/events/(\d+)/people$#', 'event_people'],
     ['GET',    '#^/events/mine$#', 'my_events'],
     ['GET',    '#^/events/active$#', 'active_events_nearby'],
     ['GET',    '#^/events/(\d+)$#', 'get_event'],
