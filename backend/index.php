@@ -5,6 +5,8 @@ require __DIR__ . '/controllers/auth.php';
 require __DIR__ . '/controllers/events.php';
 require __DIR__ . '/controllers/venues.php';
 require __DIR__ . '/controllers/presence.php';
+require __DIR__ . '/controllers/waves.php';
+require __DIR__ . '/controllers/messages.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $path = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
@@ -21,6 +23,12 @@ $routes = [
     }],
     ['PUT',    '#^/me$#', 'update_profile'],
     ['GET',    '#^/me/events$#', 'my_presence'],
+    ['POST',   '#^/waves$#', 'send_wave'],
+    ['GET',    '#^/waves/incoming$#', 'incoming_waves'],
+    ['POST',   '#^/waves/(\d+)/respond$#', 'respond_wave'],
+    ['GET',    '#^/connections$#', 'my_connections'],
+    ['GET',    '#^/connections/(\d+)/messages$#', 'list_messages'],
+    ['POST',   '#^/connections/(\d+)/messages$#', 'send_message'],
     ['GET',    '#^/venues/nearby$#', 'nearby_venues'],
     ['POST',   '#^/venues/import$#', 'import_venues'],
     ['POST',   '#^/events$#', 'create_event'],

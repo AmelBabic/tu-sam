@@ -65,6 +65,8 @@ function leave_event(string $id): void {
 
 // GET /events/{id}/people
 // Ko je trenutno na eventu. Vide samo prisutni i organizator.
+
+
 function event_people(string $id): void {
     $user = require_auth();
     $event = find_event((int) $id);
@@ -74,14 +76,27 @@ function event_people(string $id): void {
         json_response(['error' => 'Morate skenirati QR kod da vidite ko je ovdje'], 403);
     }
 
+    // wave_status govori appu koje dugme da prikaže pored osobe:
+    // null = "Mahni", sent_pending = "Čeka se odgovor", received_pending = "Prihvati",
+    // connected = "Poruka", sent_rejected / received_rejected = ništa
     $stmt = db()->prepare(
-        'SELECT u.id, u.ime, u.interesi, u.bio, p.joined_at
+        "SELECT u.id, u.ime, u.interesi, u.bio, p.joined_at,
+                (SELECT CASE
+                            WHEN w.status = 'accepted' THEN 'connected'
+                            WHEN w.from_user = :me1 THEN CONCAT('sent_', w.status)
+                            ELSE CONCAT('received_', w.status)
+                        END
+                 FROM waves w
+                 WHERE (w.from_user = :me2 AND w.to_user = u.id) OR (w.from_user = u.id AND w.to_user = :me3)
+                 ORDER BY w.status = 'accepted' DESC
+                 LIMIT 1) AS wave_status
          FROM presence p
          JOIN users u ON u.id = p.user_id
-         WHERE p.event_id = ? AND p.expires_at > NOW() AND u.id <> ?
-         ORDER BY p.joined_at DESC'
+         WHERE p.event_id = :event AND p.expires_at > NOW() AND u.id <> :me4
+         ORDER BY p.joined_at DESC"
     );
-    $stmt->execute([(int) $id, $user['id']]);
+    $me = $user['id'];
+    $stmt->execute(['me1' => $me, 'me2' => $me, 'me3' => $me, 'me4' => $me, 'event' => (int) $id]);
     json_response($stmt->fetchAll());
 }
 
