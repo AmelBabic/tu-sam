@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../api/api_client.dart';
-import 'login_screen.dart';
+import 'nearby_tab.dart';
+import 'profile_tab.dart';
 
-// Privremeni početni ekran: u sljedećem koraku postaje ekran s tabovima
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -12,77 +11,81 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Map<String, dynamic>? _ja;
-  String? _greska;
+  int _tab = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _ucitaj();
-  }
-
-  Future<void> _ucitaj() async {
-    setState(() => _greska = null);
-    try {
-      final ja = await ApiClient.instance.get('/me');
-      if (!mounted) return;
-      setState(() => _ja = ja as Map<String, dynamic>);
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      if (e.status == 401) {
-        _naLogin(); // token je istekao ili je neko drugi prijavljen
-        return;
-      }
-      setState(() => _greska = e.toString());
-    }
-  }
-
-  void _naLogin() {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-          (_) => false,
-    );
-  }
-
-  Future<void> _odjava() async {
-    await ApiClient.instance.sacuvajToken(null);
-    if (!mounted) return;
-    _naLogin();
-  }
+  static const _naslovi = ['U blizini', 'Moji eventi', 'Chatovi', 'Profil'];
 
   @override
   Widget build(BuildContext context) {
-    final Widget sadrzaj;
-    if (_greska != null) {
-      sadrzaj = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(_greska!, textAlign: TextAlign.center),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _ucitaj, child: const Text('Pokušaj ponovo')),
-        ],
-      );
-    } else if (_ja == null) {
-      sadrzaj = const CircularProgressIndicator();
-    } else {
-      sadrzaj = Text(
-        'Zdravo, ${_ja!['ime']}! 👋',
-        style: Theme.of(context).textTheme.headlineSmall,
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tu sam'),
+        title: Text(_naslovi[_tab]),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Odjava',
-            onPressed: _odjava,
+          if (_tab == 0)
+            IconButton(
+              icon: const Icon(Icons.qr_code_scanner),
+              tooltip: 'Skeniraj QR kod',
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Skener stiže u sljedećem koraku')),
+              ),
+            ),
+        ],
+      ),
+      // IndexedStack čuva stanje svakog taba kad se prebacuješ između njih
+      body: IndexedStack(
+        index: _tab,
+        children: const [
+          NearbyTab(),
+          _Uskoro(tekst: 'Ovdje će biti eventi koje organizuješ'),
+          _Uskoro(tekst: 'Ovdje će biti tvoje konekcije i poruke'),
+          ProfileTab(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _tab,
+        onDestinationSelected: (i) => setState(() => _tab = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.near_me_outlined),
+            selectedIcon: Icon(Icons.near_me),
+            label: 'U blizini',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.event_outlined),
+            selectedIcon: Icon(Icons.event),
+            label: 'Moji eventi',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.chat_bubble_outline),
+            selectedIcon: Icon(Icons.chat_bubble),
+            label: 'Chatovi',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profil',
           ),
         ],
       ),
-      body: Center(child: sadrzaj),
+    );
+  }
+}
+
+class _Uskoro extends StatelessWidget {
+  final String tekst;
+  const _Uskoro({required this.tekst});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          tekst,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      ),
     );
   }
 }
