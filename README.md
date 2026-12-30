@@ -248,6 +248,8 @@ Eventi koji upravo traju na lokacijama u blizini, bez QR tokena.
 
 Ulaz je moguć od 30 minuta prije početka do kraja eventa. Ponovno skeniranje osvježava prisustvo.
 
+Umjesto qr_token može se poslati i kratki kod: { "kod": "K7M-3QX" }. Velika i mala slova, razmaci i crtica nisu bitni.
+
 ```json
 { "event": { "id": 1, "naziv": "IT seminar", "...": "..." }, "expires_at": "2026-12-16 23:00:00" }
 ```

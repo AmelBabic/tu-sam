@@ -44,6 +44,7 @@ CREATE TABLE events (
   opis        TEXT,
   prostorija  VARCHAR(100),
   qr_token    VARCHAR(64) NOT NULL UNIQUE,
+  kod         CHAR(7) NOT NULL UNIQUE,
   pocetak     DATETIME NOT NULL,
   kraj        DATETIME NOT NULL,
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

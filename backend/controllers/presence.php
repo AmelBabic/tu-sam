@@ -13,17 +13,30 @@ function is_present(int $userId, int $eventId): bool {
     return (bool) $stmt->fetch();
 }
 
-// POST /events/join  {"qr_token": "..."}
-// Korisnik skenira QR kod na seminaru i ulazi u "sobu" tog eventa
+// POST /events/join  {"qr_token": "..."}  ili  {"kod": "K7M-3QX"}
+// Korisnik skenira QR kod (ili ručno upiše kratki kod) i ulazi u "sobu" tog eventa
 function join_event(): void {
     $user = require_auth();
-    $token = trim(json_body()['qr_token'] ?? '');
+    $b = json_body();
+    $token = trim($b['qr_token'] ?? '');
+    // Kod prihvatamo i malim slovima, s razmacima i bez crtice: "k7m 3qx" -> "K7M-3QX"
+    $kod = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $b['kod'] ?? ''));
+    if (strlen($kod) === 6) {
+        $kod = substr($kod, 0, 3) . '-' . substr($kod, 3);
+    }
 
-    $stmt = db()->prepare(EVENT_SELECT . ' WHERE e.qr_token = ?');
-    $stmt->execute([$token]);
-    $event = $stmt->fetch();
-    if (!$token || !$event) {
-        json_response(['error' => 'Nepoznat QR kod'], 404);
+    $event = false;
+    if ($token !== '') {
+        $stmt = db()->prepare(EVENT_SELECT . ' WHERE e.qr_token = ?');
+        $stmt->execute([$token]);
+        $event = $stmt->fetch();
+    } elseif (strlen($kod) === 7) {
+        $stmt = db()->prepare(EVENT_SELECT . ' WHERE e.kod = ?');
+        $stmt->execute([$kod]);
+        $event = $stmt->fetch();
+    }
+    if (!$event) {
+        json_response(['error' => 'Nepoznat kod eventa'], 404);
     }
 
     // Vrijeme poredimo u bazi (NOW()), da PHP i MySQL ne bi imali različite vremenske zone
@@ -51,8 +64,7 @@ function join_event(): void {
          ON DUPLICATE KEY UPDATE joined_at = NOW(), expires_at = VALUES(expires_at)'
     )->execute([$user['id'], $event['id'], $istice]);
 
-    unset($event['qr_token']);
-    json_response(['event' => $event, 'expires_at' => $istice]);
+     json_response(['event' => hide_secrets($event), 'expires_at' => $istice]);
 }
 
 // POST /events/{id}/leave

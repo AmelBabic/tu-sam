@@ -44,6 +44,32 @@ function validate_event(array $b): array {
     ];
 }
 
+
+
+// Kratki kod za ručni unos, npr. "K7M-3QX".
+// Bez znakova koji se lako zamijene (0/O, 1/I/L), da se može pročitati sa projektora.
+function generate_event_code(): string {
+    $znakovi = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    do {
+        $kod = '';
+        for ($i = 0; $i < 6; $i++) {
+            $kod .= $znakovi[random_int(0, strlen($znakovi) - 1)];
+        }
+        $kod = substr($kod, 0, 3) . '-' . substr($kod, 3);
+        $stmt = db()->prepare('SELECT 1 FROM events WHERE kod = ?');
+        $stmt->execute([$kod]);
+    } while ($stmt->fetch()); // u rijetkom slučaju da kod već postoji, pravimo novi
+    return $kod;
+}
+
+// QR token i kod su "ključevi" za ulazak, pa ih vidi samo organizator
+function hide_secrets(array $event): array {
+    unset($event['qr_token'], $event['kod']);
+    return $event;
+}
+
+
+
 function venue_exists(int $id): bool {
     $stmt = db()->prepare('SELECT 1 FROM venues WHERE id = ?');
     $stmt->execute([$id]);
@@ -74,11 +100,12 @@ function create_event(): void {
     $user = require_auth();
     $d = validate_event(json_body());
     $d['qr_token'] = bin2hex(random_bytes(16));
+    $d['kod'] = generate_event_code();
     $d['created_by'] = $user['id'];
 
     db()->prepare(
-        'INSERT INTO events (created_by, venue_id, naziv, opis, prostorija, qr_token, pocetak, kraj)
-         VALUES (:created_by, :venue_id, :naziv, :opis, :prostorija, :qr_token, :pocetak, :kraj)'
+                'INSERT INTO events (created_by, venue_id, naziv, opis, prostorija, qr_token, kod, pocetak, kraj)
+         VALUES (:created_by, :venue_id, :naziv, :opis, :prostorija, :qr_token, :kod, :pocetak, :kraj)'
     )->execute($d);
 
     json_response(find_event((int) db()->lastInsertId()), 201);
@@ -93,9 +120,7 @@ function my_events(): void {
 
 function get_event(string $id): void {
     require_auth();
-    $event = find_event((int) $id);
-    unset($event['qr_token']); // QR token vidi samo organizator
-    json_response($event);
+    json_response(hide_secrets(find_event((int) $id)));
 }
 
 // GET /events/active?lat=..&lng=..&radius=..
@@ -118,7 +143,7 @@ function active_events_nearby(): void {
     $eventi = $stmt->fetchAll();
 
     foreach ($eventi as &$e) {
-        unset($e['qr_token']);
+        $e = hide_secrets($e);
         $e['udaljenost_m'] = $udaljenost[$e['venue_id']];
     }
     unset($e);
