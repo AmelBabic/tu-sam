@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'scan_screen.dart';
 import 'nearby_tab.dart';
 import 'profile_tab.dart';
 
@@ -25,8 +25,8 @@ class _HomeScreenState extends State<HomeScreen> {
             IconButton(
               icon: const Icon(Icons.qr_code_scanner),
               tooltip: 'Skeniraj QR kod',
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Skener stiže u sljedećem koraku')),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ScanScreen()),
               ),
             ),
         ],
