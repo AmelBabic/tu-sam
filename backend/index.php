@@ -48,7 +48,8 @@ foreach ($routes as [$m, $pattern, $handler]) {
         array_shift($matches);
         try {
             $handler(...$matches);
-        } catch (Throwable $e) {
+                } catch (Throwable $e) {
+            error_log($e->getMessage() . ' u ' . $e->getFile() . ':' . $e->getLine());
             json_response(['error' => 'Greška na serveru'], 500);
         }
     }

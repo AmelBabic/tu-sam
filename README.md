@@ -60,7 +60,7 @@ Potrebno: PHP 8.1+ s ekstenzijom `pdo_mysql`, MySQL 8.0.16+ ili MariaDB 10.4+.
 
 ```bash
 # 1. Instalacija (Ubuntu / Linux Mint)
-sudo apt install php-cli php-mysql mariadb-server
+sudo apt install php-cli php-mysql php-mbstring mariadb-server
 
 # 2. Baza i korisnik
 sudo mysql < backend/database/schema.sql
